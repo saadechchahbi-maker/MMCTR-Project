@@ -449,14 +449,12 @@ and saved in the Kaggle backup. They are planned for upload to `figures/`:
 | `07_auc_gain_vs_baseline.png` | AUC gains relative to E0 |
 | `08_logloss_reduction.png` | LogLoss reduction relative to E0 |
 
-The final comparison CSV, `comparison_E0_E1_E2_E3.csv`, is also saved
-in the E3 backup and is planned for upload to `results/`.
-
+The final comparison CSV is available in the [results directory](results/comparison_E0_E1_E2_E3.csv).
 ## 14. Graphical Abstract
 
-The [previous graphical abstract](figures/graphical_abstract.png) documents
-the earlier E0–E2 workflow. An updated version covering E3 is planned.
-The Mermaid diagram in Section 4 describes the complete four-experiment workflow.
+The graphical abstract below illustrates the complete MMCTR pipeline, including all four experiments (E0–E3), multimodal embedding optimization, DIN architecture optimization, and final evaluation results.
+
+![Graphical Abstract](figures/graphical_abstract_E0_E1_E2_E3.png)
 
 ## 15. Video Presentation
 
