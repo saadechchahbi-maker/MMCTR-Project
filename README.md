@@ -1,4 +1,3 @@
-
 # MMCTR Project — Multimodal CTR Prediction
 
 ### WebConf 2025 — Multimodal CTR Prediction Challenge
@@ -27,6 +26,7 @@ Network (DIN) architecture implemented with PyTorch and FuxiCTR.
 - Implement a reference DIN baseline.
 - Optimize multimodal video embeddings (Task 1).
 - Optimize the CTR prediction architecture (Task 2).
+- Combine Task 1 and Task 2 in a fourth experiment (E3).
 - Compare experimental results using AUC and LogLoss.
 - Generate predictions for the entire test dataset.
 - Document the methodology, experiments and results.
@@ -87,35 +87,25 @@ their size. They must be downloaded separately.
 
 ```mermaid
 flowchart TD
-    A[MicroLens_1M_x2 Dataset] --> B[Data Analysis and Preparation]
-    B --> C[50% Training Set]
-    B --> D[100% Validation Set]
-    B --> E[100% Test Set]
-
-    C --> F[E0 - Baseline DIN]
-    C --> G[E1 - Multimodal Embedding Optimization]
-    C --> H[E2 - DIN Architecture Optimization]
-
-    G --> I[L2 Normalization]
-    I --> J[BERT and CLIP Fusion]
-    J --> K[PCA 128 Dimensions]
-    K --> L[DIN Model]
-
-    H --> M[Compact DIN with Dice]
-
-    F --> N[Model Evaluation]
-    L --> N
-    M --> N
+    A[MicroLens_1M_x2] --> B[Data preparation]
+    B --> C[50% stratified training set]
+    B --> D[100% validation set]
+    B --> E[100% test set]
+    A --> F[Original 128D embeddings]
+    A --> G[BERT and CLIP features]
+    G --> H[L2 normalization per modality]
+    H --> I[Concatenation and PCA128]
+    F --> J[E0 - Baseline DIN]
+    I --> K[E1 - Baseline DIN]
+    F --> L[E2 - Optimized DIN]
+    I --> M[E3 - Optimized DIN]
+    C --> J & K & L & M
+    J & K & L & M --> N[Validation evaluation]
     D --> N
-
-    N --> O[AUC and LogLoss Comparison]
-
-    F --> P[Test Predictions]
-    L --> P
-    M --> P
+    N --> O[AUC and LogLoss comparison]
+    J & K & L & M --> P[Full test predictions]
     E --> P
-
-    P --> Q[Codabench Submission Files]
+    P --> Q[Codabench-format files]
 ```
 
 ## 5. Baseline Model — Experiment E0
@@ -247,21 +237,56 @@ parameters by 17.98%.
 - Parameter Reduction: 17.98%
 - Training Time: 18.84 minutes
 
-## 8. Experimental Results
+## 8. Combined Optimization — Experiment E3
 
-All three experiments use the same selected training set
+E3 combines the L2-normalized BERT/CLIP fusion and PCA128 embeddings
+from E1 with the compact DIN architecture from E2. A fresh model was
+trained using the same selected training data, seed and training settings.
+The architecture retains five Dice activation modules and 3,746,050
+trainable parameters. The best checkpoint was selected by validation AUC.
+
+### Training History
+
+| Epoch | Training Loss | Validation AUC |
+|---:|---:|---:|
+| 1 | 0.462986 | 0.728069 |
+| 2 | 0.437787 | 0.737879 |
+| 3 | 0.417398 | 0.735314 |
+
+### Combined Results
+
+- Validation AUC: 0.7378790202009805
+- Validation LogLoss: 0.440657491976214
+- Best epoch: 2
+- Training time: 19.05 minutes
+- Parameter reduction versus E0: 17.98%
+- Absolute AUC improvement versus E0: +0.000552
+
+E3 improves both validation metrics relative to E0, but does not exceed
+E2 in AUC. It achieves the lowest observed LogLoss. The two optimizations
+therefore do not produce an additive AUC improvement in this experiment.
+The decline in validation AUC after epoch 2, despite decreasing training
+loss, suggests possible overfitting, but does not establish its cause.
+
+## 9. Experimental Results
+
+All four experiments use the same selected training set
 and the complete validation set.
 
 | Experiment | Method | AUC | LogLoss | Training Time |
 |---|---|---:|---:|---:|
 | E0 | Baseline DIN | 0.737327 | 0.443154 | 19.30 min |
 | E1 | L2 Fusion + PCA + DIN | 0.738105 | 0.441764 | 18.48 min |
-| E2 | Optimized DIN + Dice | **0.739516** | **0.440721** | 18.84 min |
+| E2 | Optimized DIN + Dice | **0.739516** | 0.440721 | 18.84 min |
+| E3 | L2 Fusion + PCA128 + Optimized DIN | 0.737879 | **0.440657** | 19.05 min |
 
 ### Best Performing Model
 
-Experiment E2 achieved the highest validation AUC and the
-lowest validation LogLoss among the three completed experiments.
+Experiment E2 achieved the highest validation AUC among the four
+completed experiments and is the preferred model under the AUC criterion.
+E3 achieved the lowest validation LogLoss. AUC measures ranking quality,
+whereas LogLoss evaluates predicted probabilities. The two metrics need
+not select the same model.
 
 Compared with the baseline:
 
@@ -269,7 +294,7 @@ Compared with the baseline:
 - Relative LogLoss reduction: 0.549%.
 - Parameter reduction: 17.98%.
 
-## 9. Test Predictions and Submission
+## 10. Test Predictions and Submission
 
 Predictions were generated for all 343,025 test samples
 for each completed experiment.
@@ -279,6 +304,7 @@ for each completed experiment.
 | E0 | 343,025 | 100% | 0 |
 | E1 | 343,025 | 100% | 0 |
 | E2 | 343,025 | 100% | 0 |
+| E3 | 343,025 | 100% | 0 |
 
 The prediction files follow the competition format:
 
@@ -297,12 +323,15 @@ The values above are examples from Experiment E2.
 Codabench username: `saad-ehchahbi`
 
 A baseline submission was uploaded, but an official test AUC
-score was not obtained.
+score was not obtained in the recorded experiments. Submission-format
+files were prepared for all four experiments; this does not imply that
+all four were submitted or scored. Notebook validation results are used
+for the academic presentation, as permitted by the instructor.
 
 Since test labels are unavailable, all reported AUC and
 LogLoss values are validation metrics, not official test scores.
 
-## 10. Technologies and Environment
+## 11. Technologies and Environment
 
 | Technology | Purpose |
 |---|---|
@@ -327,7 +356,7 @@ LogLoss values are validation metrics, not official test scores.
 - FuxiCTR: 2.3.10
 - Random Seed: 20242025
 
-## 11. Installation and Execution
+## 12. Installation and Execution
 
 Clone this repository:
 
@@ -339,12 +368,25 @@ cd MMCTR-Project
 Install the main dependencies:
 
 ```bash
-pip install fuxictr==2.3.10 torch numpy pandas polars
-pip install scikit-learn scipy pyarrow h5py pyyaml
-pip install tqdm matplotlib joblib psutil ray
+pip install -r requirements.txt
 ```
 
-Download the original MicroLens_1M_x2 dataset separately.
+Download the original MicroLens_1M_x2 dataset separately. The experiments
+also use the official challenge implementation, pinned to commit
+`0a61d58fd661fdd2a1a3e91c7d0d8321a8de4b20`.
+
+```bash
+git clone https://github.com/reczoo/WWW2025_MMCTR_Challenge.git
+cd WWW2025_MMCTR_Challenge
+git checkout 0a61d58fd661fdd2a1a3e91c7d0d8321a8de4b20
+```
+
+Use a compatible CUDA-enabled PyTorch installation when training on GPU.
+Recreate the stratified training subset with seed 20242025, preserve the
+original validation/test splits, and follow the configuration and execution
+steps in the experimental notebook. The development notebook includes
+session recovery steps and is not guaranteed to run end-to-end unchanged
+outside the original Kaggle environment.
 
 The experimental notebook uses Kaggle-specific paths and
 saved experiment artifacts. These paths must be adapted
@@ -357,51 +399,79 @@ Some saved artifacts are currently stored in private Kaggle
 datasets. Access to these artifacts is required to execute
 the presentation notebook from scratch.
 
-## 12. Repository Structure
+## 13. Repository Structure
 
 ```text
 MMCTR-Project/
-|
 |-- README.md
 |-- .gitignore
-|-- mmctr-task1-task2-.ipynb
-|-- mmctr-final-project.ipynb
+|-- requirements.txt
+|-- MMCTR_Final_E0_E1_E2_E3.ipynb
+|-- mmctr-final-project-E0-E1-E2-E3.ipynb
+|-- archive/
+|   |-- mmctr-task1-task2-.ipynb
+|   |-- mmctr-final-project.ipynb
+|-- data/
+|-- figures/
+|-- results/
 ```
 
 ### Notebooks
 
-- [Experimental Notebook](mmctr-task1-task2-.ipynb)
+- [Final notebook — E0 to E3](MMCTR_Final_E0_E1_E2_E3.ipynb)
+- [Final presentation notebook — E0 to E3](mmctr-final-project-E0-E1-E2-E3.ipynb)
 
-  Contains the development process, data preparation,
-  model training, optimization and evaluation.
+Earlier notebooks are preserved in `archive/`. The final notebooks are
+intended to document all four experiments and their available outputs.
 
-- [Final Presentation Notebook](mmctr-final-project.ipynb)
+### Saved Artifacts and Reproducibility
 
-  Presents the methodology, saved experimental results,
-  comparisons, visualizations and conclusions.
+The original data and experiment backups are stored separately on Kaggle.
+The E3 backup includes the checkpoint, configuration, metrics, training
+history, figures and full test predictions. Its contents were verified
+against SHA256 checksums, including the extracted submission archive.
+All 54 checkpoint tensors matched the original model, and predictions
+on a verification batch were identical after restoration.
 
-## 13. Graphical Abstract
+### Final Result Figures
 
-The graphical abstract will illustrate the complete workflow,
-from data preparation and multimodal feature processing
-to model training, evaluation and test predictions.
+The following eight E3 comparison figures have been generated locally
+and saved in the Kaggle backup. They are planned for upload to `figures/`:
 
-Status: To be added.
+| File | Description |
+|---|---|
+| `01_auc_comparison.png` | Validation AUC across E0–E3 |
+| `02_logloss_comparison.png` | Validation LogLoss comparison |
+| `03_parameters_comparison.png` | Trainable parameter counts |
+| `04_training_time.png` | Training duration |
+| `05_auc_evolution_E3.png` | E3 validation AUC by epoch |
+| `06_train_loss_evolution_E3.png` | E3 training loss by epoch |
+| `07_auc_gain_vs_baseline.png` | AUC gains relative to E0 |
+| `08_logloss_reduction.png` | LogLoss reduction relative to E0 |
 
-## 14. Video Presentation
+The final comparison CSV, `comparison_E0_E1_E2_E3.csv`, is also saved
+in the E3 backup and is planned for upload to `results/`.
+
+## 14. Graphical Abstract
+
+The [previous graphical abstract](figures/graphical_abstract.png) documents
+the earlier E0–E2 workflow. An updated version covering E3 is planned.
+The Mermaid diagram in Section 4 describes the complete four-experiment workflow.
+
+## 15. Video Presentation
 
 A short presentation video of 3–6 minutes will explain:
 
 - The project objectives.
 - The dataset and preprocessing.
 - The baseline DIN architecture.
-- Task 1 and Task 2 methodologies.
+- Task 1, Task 2 and their combination in E3.
 - Experimental results and model comparison.
 - Conclusions and limitations.
 
 Status: To be added.
 
-## 15. Limitations and Future Work
+## 16. Limitations and Future Work
 
 ### Limitations
 
@@ -414,23 +484,26 @@ Status: To be added.
 
 ### Future Work
 
-- Combine the optimized multimodal embeddings with
-  the optimized DIN architecture.
+- Investigate why combining the optimizations did not improve AUC beyond E2.
+- Isolate the effects of Dice, layer widths and dropout.
 - Evaluate performance using the complete training set.
 - Investigate additional multimodal fusion strategies.
 - Conduct repeated experiments with different random seeds.
 
-## 16. Conclusion
+## 17. Conclusion
 
 The experimental results indicate that multimodal embedding
 optimization and DIN architecture optimization can improve
 validation performance for CTR prediction.
 
-Experiment E2 achieved the best observed validation results
-with an AUC of 0.739516 while reducing the number of
-trainable parameters by 17.98%.
+Experiment E2 achieved the best observed validation AUC (0.739516)
+while reducing trainable parameters by 17.98%. E3 successfully combined
+both optimization strategies and achieved the lowest observed validation
+LogLoss (0.440657), but its AUC (0.737879) remained below E2. All four
+experiments generated predictions for the entire test set. These findings
+are validation results, not official competition test scores.
 
-## 17. References
+## 18. References
 
 - [Official MMCTR Challenge Repository](https://github.com/reczoo/WWW2025_MMCTR_Challenge)
 - [MicroLens_1M_x2 Dataset](https://modelscope.cn/datasets/reczoo/MicroLens_1M_x2/files)
