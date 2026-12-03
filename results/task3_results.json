@@ -1,0 +1,49 @@
+{
+    "experiment": "E3",
+    "model": "DIN_combined_E3",
+    "method": "L2_PCA128_Optimized_DIN",
+    "train_samples": 3077770,
+    "validation_samples": 340220,
+    "epochs_configured": 3,
+    "batch_size": 1024,
+    "learning_rate": 0.001,
+    "dnn_hidden_units": [
+        512,
+        256,
+        128
+    ],
+    "attention_hidden_units": [
+        256,
+        128
+    ],
+    "activation": "Dice",
+    "net_dropout": 0.2,
+    "num_parameters": 3746050,
+    "training_time_minutes": 19.049973046779634,
+    "peak_gpu_memory_gib": 0.7410855293273926,
+    "seed": 20242025,
+    "evaluation_dataset": "validation",
+    "best_epoch": 2,
+    "metrics": {
+        "AUC": 0.7378790202009805,
+        "logloss": 0.440657491976214
+    },
+    "evaluation_time_seconds": 29.86846137046814,
+    "training_history": {
+        "epoch": [
+            1,
+            2,
+            3
+        ],
+        "train_loss": [
+            0.462986,
+            0.437787,
+            0.417398
+        ],
+        "validation_auc": [
+            0.728069,
+            0.737879,
+            0.735314
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "evaluation_dataset": "validation",
+    "training_samples": 3077770,
+    "validation_samples": 340220,
+    "experiments_completed": 4,
+    "best_auc_experiment": "E2",
+    "best_auc": 0.739516062241663,
+    "best_logloss_experiment": "E3",
+    "best_logloss": 0.440657491976214,
+    "E3_auc": 0.7378790202009805,
+    "E3_logloss": 0.440657491976214,
+    "E3_auc_gain_vs_E0": 0.000552389123930852,
+    "E3_logloss_reduction_pct": 0.5632820394742861,
+    "E3_parameter_reduction_pct": 17.981046999779736
+}
